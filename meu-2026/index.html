@@ -281,6 +281,9 @@ header.bar{max-width:none;display:block;margin:0;font-size:inherit;color:inherit
 .letter{text-align:left}
 .pp .cover{min-height:255mm;display:flex;flex-direction:column;justify-content:center}
 
+.tcard{max-height:min(66vh,640px);max-width:calc(min(66vh,640px)*.6)}
+.stage .nav2{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));background:#0e1424e6;border:1px solid var(--line);border-radius:999px;padding:6px;z-index:5}
+
 </style>
 </head>
 <body>
@@ -384,7 +387,7 @@ const ITER=310000;
 
 // ================= estado =================
 const z=()=>Object.fromEntries(AR.map(a=>[a[0],0]));
-const blank=()=>({v:5,fase:0,moms:[],f26:z(),f27:z(),mes:{},pess:[],q:{},orgulho:'',levo:'',deixo:'',frases:[{},{},{}],suf:['','',''],vz:5,vzq:[],vzt:[],preenche:'',card:0,open:{},nm:{tipo:'d',int:3},w:{},wi:0,cap:{},photos:[],recup:'',din:{pod:'',emp:[],pessoal:'',inv:'',invD:'',obj:[],sim:{goal:'',valor:'',pod:50,outros:30}},man:{},kit:{termo:[],fi:[{}],rasc:''},mis:{},misX:[],conq:[],capS:[],personal:null});
+const blank=()=>({v:5,fase:0,moms:[],f26:z(),f27:z(),mes:{},pess:[],q:{},orgulho:'',levo:'',deixo:'',frases:[{},{},{}],suf:['','',''],vz:null,vzq:[],vzt:[],preenche:'',card:0,open:{},nm:{tipo:'d',int:3},w:{},wi:0,cap:{},photos:[],recup:'',din:{pod:'',emp:[],pessoal:'',inv:'',invD:'',obj:[],sim:{goal:'',valor:'',pod:50,outros:30}},man:{},kit:{termo:[],fi:[{}],rasc:''},mis:{},misX:[],conq:[],capS:[],personal:null});
 let S=blank(),V='home',CM=0,KT=null,LB=null,AF={m:'',c:''},CAPO={},ENV=false;
 const steps=()=>`<div class="steps">${F.map((_,i)=>`<i class="${i<=S.fase?'on':''}"></i>`).join('')}</div>`;
 const nome=()=>(S.personal?.nome||'').trim();
@@ -487,7 +490,7 @@ const foot=lab=>`<div class="foot">${S.fase>0?`<button type="button" class="btn"
 const F=[];
 F.push(()=>`${steps()}<div class="eyebrow">Seu ano em cartas</div><h1>Antes de virar as cartas</h1>
 <p class="lead">Conte por cima como foi o seu ano. É rápido, quase tudo de tocar, e <b>tudo é opcional</b>: pule o que não fizer sentido.</p>
-<p class="mut">No fim, as cartas vão revelando o que as suas respostas mostram.</p>${foot('Começar')}`);
+<p class="mut">Cada parte que você responder vira uma ou mais cartas no final. Não precisa preencher tudo, mas quanto mais você preenche, mais cartas aparecem.</p>${foot('Começar')}`);
 F.push(()=>{const i=Math.min(S.wi,W.length-1),q=W[i];const v=S.w[q[0]];let inp='';
  if(q[2]==='l3')inp=[0,1,2].map(j=>`<input data-w="${q[0]}" data-i="${j}" value="${esc((v||[])[j])}" placeholder="${j?(j+1)+'º':esc(q[3]||'1º')}">`).join('');
  else if(q[2]==='tv')inp=`<input data-w="${q[0]}" data-i="0" value="${esc((v||[])[0])}" placeholder="${esc(q[3])}"><input data-w="${q[0]}" data-i="1" inputmode="decimal" value="${esc((v||[])[1])}" placeholder="Quanto, mais ou menos? (R$)">`;
@@ -530,7 +533,7 @@ ${S.frases.map((f,i)=>`<div class="pessoa"><label for="fc${i}" style="margin-top
 ${S.frases.length<5?'<button type="button" class="btn sm" data-addfr>+ Outra frase</button>':''}
 <div class="box" style="margin-top:16px"><h3>Suficiente pra quem?</h3>${S.suf.map((x,i)=>`<label for="sf${i}">Eu seria bom o suficiente se…</label><input id="sf${i}" data-sf="${i}" value="${esc(x)}">`).join('')}</div>${foot()}`);
 F.push(()=>`${steps()}<h2>O vazio</h2><p class="mut">Aquela sensação de falta, de estar sozinho mesmo no meio das pessoas.</p>
-<div class="box"><div class="area"><span>O quanto o vazio pesou em 2026</span><b id="vzv">${S.vz}</b><input type="range" min="0" max="10" id="vz" value="${S.vz}" aria-label="O quanto o vazio pesou"></div>
+<div class="box"><div class="area"><span>O quanto o vazio pesou em 2026</span><b id="vzv">${S.vz??'–'}</b><input type="range" min="0" max="10" id="vz" value="${S.vz??5}" aria-label="O quanto o vazio pesou"></div>
 <label>Quando ele costuma aparecer?</label><div class="chips" data-ml="vzq">${VZQ.map(x=>`<button type="button" class="chip ${S.vzq.includes(x)?'on':''}">${x}</button>`).join('')}</div>
 <label>E o que você faz pra tapar?</label><div class="chips" data-ml="vzt">${VZT.map(x=>`<button type="button" class="chip ${S.vzt.includes(x)?'on':''}">${x}</button>`).join('')}</div>
 <label for="preenche">O que, de verdade, te preencheu este ano?</label><textarea id="preenche" data-s="preenche" placeholder="Ex.: A tarde com meus sobrinhos.">${esc(S.preenche)}</textarea></div>${foot()}`);
@@ -546,7 +549,7 @@ function cards(){const C=[];const A=ARQ[arq()];const pp=pessoas();const M=S.moms
  const add=(t,b,k,r,x)=>C.push(Object.assign({t,b,k:k||'',r:r||roman[C.length]||'✦'},x||{}));
  const big=(v,cls)=>`<div class="hug count ${cls||''}">${v}</div>`;
  // curiosidade
- add(`Foi um ano e tanto${nome()?', '+esc(nome()):''}.`,`<div class="ring" style="width:150px;margin:8px auto 18px"><b style="font-size:48px">2026</b></div><p class="read">Vamos revisitar as suas histórias, as suas escolhas e as suas conquistas. Uma carta de cada vez.</p>`,'','✦');
+ add(`Foi um ano e tanto${nome()?', '+esc(nome()):''}.`,`<div class="ring" style="width:min(110px,22vh);margin:4px auto 12px"><b style="font-size:36px">2026</b></div><p class="read">Vamos revisitar as suas histórias, as suas escolhas e as suas conquistas. Uma carta de cada vez.</p><p class="cap" style="margin-top:10px">Cada parte que você preenche vira uma carta. Nada é obrigatório: dá para voltar e completar quando quiser.</p>`,'','✦');
  // diversão
  const amN=num(S.w.amigosN);if(amN||wt('amigos'))add('Novas amizades desbloqueadas',`${amN?big(amN)+`<p class="cap">${amN===1?'pessoa nova':'pessoas novas'} na sua vida</p>`:''}${wt('amigos')?`<p class="read">${esc(wt('amigos'))}</p>`:''}`,'win');
  const elenco=[...new Set([...pp.map(p=>p.nome.trim()),...wt('amigos').split(/,| e /).map(x=>x.trim()).filter(Boolean)])];
@@ -587,21 +590,21 @@ ${info('Toque numa bolinha para lembrar o momento')}<p class="read">${M.length} 
  if(Object.keys(S.q).length){const sc=Object.keys(PAD).map(k=>[k,score(k)]);add('Como você se viu',`${sc.map(([k,v])=>`<div class="hb" data-info="${esc(PAD[k][0]+': '+v.toFixed(1)+' de 10 · '+PAD[k][2])}"><span>${PAD[k][0]}</span><div><i style="width:${v*10}%;background:${PAD[k][1]}"></i></div><b>${v.toFixed(1)}</b></div>`).join('')}${info('Toque numa barra para entender')}<p class="read" style="font-size:18px">${score('menor')>=5?'Você passou boa parte do ano se olhando de baixo para cima.':'Mesmo num ano difícil, você conseguiu se olhar com algum respeito.'}</p>`,'ref')}
  const FR=S.frases.filter(f=>f.c?.trim());if(FR.length)add('A voz de dentro',`${FR.map(f=>`<div style="padding:6px 0;border-bottom:1px solid #ffffff14"><div style="text-decoration:line-through;color:var(--risk);font-size:15px">${esc(f.c)}</div>${f.a?.trim()?`<div class="read" style="text-align:left;font-size:19px;color:var(--gold)">${esc(f.a)}</div>`:''}</div>`).join('')}<p class="read" style="margin-top:8px">Você sabe ser gentil. Só esquece de ser com você.</p>`,'ref');
  const SF=S.suf.filter(x=>x.trim());if(SF.length)add('Suficiente pra quem?',`<p class="cap">Você seria bom o suficiente se…</p>${SF.map((x,i)=>`<div class="li"><em>${i+1}</em><span>${esc(x)}</span></div>`).join('')}<p class="read" style="margin-top:10px">Você exigiria isso de alguém que ama?</p>`,'ref');
- if(S.vz>0||S.vzt.length){const bm=pp.filter(p=>BONS.includes(p.depois)).map(p=>p.nome);add('O vazio',`<svg viewBox="0 0 200 150" style="width:100%;max-height:180px"><defs><radialGradient id="vg"><stop offset="0" stop-color="#05080f"/><stop offset=".8" stop-color="#0b1020"/><stop offset="1" stop-color="#d2b06e" stop-opacity=".5"/></radialGradient></defs><circle cx="100" cy="75" r="${30+S.vz*4}" fill="url(#vg)"/>${S.vzt.map((x,i)=>{const a=i/Math.max(1,S.vzt.length)*6.28;return `<text x="${100+Math.cos(a)*(12+S.vz*2)}" y="${78+Math.sin(a)*(10+S.vz*2)}" text-anchor="middle" font-size="9" fill="#aab1c2">${esc(x)}</text>`}).join('')}</svg>
-<p class="cap">${S.vzt.length?'Isso ocupou o espaço.':''} O vazio pesou ${S.vz} de 10${S.vzq.length?', mais '+esc(S.vzq.slice(0,2).join(' e ').toLowerCase()):''}.</p>${S.preenche.trim()||bm.length?`<p class="cap" style="color:var(--gold);margin-top:6px">E isso preencheu de verdade:</p><p class="read">${esc(S.preenche.trim())}${bm.length?(S.preenche.trim()?' · ':'')+'estar com '+esc(bm.join(', ')):''}</p>`:''}`,'ref')}
- add('A sua carta: '+A.n,`<p class="read" style="font-size:22px">${A.t}</p><p class="cap" style="margin-top:10px">Esse é um jeito que você aprendeu pra se proteger. Não é quem você é.</p>`,'ref',A.r);
+ if((S.vz!=null&&S.vz>0)||S.vzt.length){const bm=pp.filter(p=>BONS.includes(p.depois)).map(p=>p.nome);add('O vazio',`<svg viewBox="0 0 200 150" style="width:100%;max-height:180px"><defs><radialGradient id="vg"><stop offset="0" stop-color="#05080f"/><stop offset=".8" stop-color="#0b1020"/><stop offset="1" stop-color="#d2b06e" stop-opacity=".5"/></radialGradient></defs><circle cx="100" cy="75" r="${30+S.vz*4}" fill="url(#vg)"/>${S.vzt.map((x,i)=>{const a=i/Math.max(1,S.vzt.length)*6.28;return `<text x="${100+Math.cos(a)*(12+S.vz*2)}" y="${78+Math.sin(a)*(10+S.vz*2)}" text-anchor="middle" font-size="9" fill="#aab1c2">${esc(x)}</text>`}).join('')}</svg>
+<p class="cap">${S.vzt.length?'Isso ocupou o espaço.':''} ${S.vz!=null?`O vazio pesou ${S.vz} de 10`:'O vazio apareceu'}${S.vzq.length?', mais '+esc(S.vzq.slice(0,2).join(' e ').toLowerCase()):''}.</p>${S.preenche.trim()||bm.length?`<p class="cap" style="color:var(--gold);margin-top:6px">E isso preencheu de verdade:</p><p class="read">${esc(S.preenche.trim())}${bm.length?(S.preenche.trim()?' · ':'')+'estar com '+esc(bm.join(', ')):''}</p>`:''}`,'ref')}
+ const resp=Object.keys(S.q).length>=2;if(resp)add('A sua carta: '+A.n,`<p class="read" style="font-size:22px">${A.t}</p><p class="cap" style="margin-top:10px">Esse é um jeito que você aprendeu pra se proteger. Não é quem você é.</p>`,'ref',A.r);
  const gaps=AR.map(([k])=>[k,(+f27[k]||0)-(+f26[k]||0)]).sort((a,b)=>b[1]-a[1]);const quer=s27&&gaps[0][1]>0?gaps[0][0]:null;
- add('Se nada mudar',`<p class="read">${A.sem}</p>${quer?`<p class="cap" style="margin-top:8px">E ${ART[quer]}, que você quer cuidar mais, continua ficando para depois.</p>`:''}`,'ref','→');
+ if(resp)add('Se nada mudar',`<p class="read">${A.sem}</p>${quer?`<p class="cap" style="margin-top:8px">E ${ART[quer]}, que você quer cuidar mais, continua ficando para depois.</p>`:''}`,'ref','→');
  // esperança
- add('Com trabalho',`<p class="read">${A.com}</p>${b?`<p class="cap" style="margin-top:8px">Mais anos com momentos como “${esc(b.t)}”, e menos espaço para o que pesa.</p>`:''}`,'win','→');
+ if(resp)add('Com trabalho',`<p class="read">${A.com}</p>${b?`<p class="cap" style="margin-top:8px">Mais anos com momentos como “${esc(b.t)}”, e menos espaço para o que pesa.</p>`:''}`,'win','→');
  if(s27&&s26){const ch=gaps.filter(g=>g[1]!==0);const menos=gaps.filter(g=>g[1]>0).slice(0,3);add('De 2026 para 2027',`<div class="duo"><div>${donut(focoData(f26),'2026')}</div><div>${donut(focoData(f27),'2027')}</div></div>
 ${ch.slice(0,5).map(([k,v])=>`<div class="hb" data-info="${esc(A_[k].n+': de '+(f26[k]||0)+'% para '+(f27[k]||0)+'%')}"><span>${A_[k].s}</span><div><i style="width:${Math.min(100,Math.abs(v)*2)}%;background:${v>0?A_[k].c:'#ffffff40'}"></i></div><b style="color:${v>0?'var(--gold)':'var(--mut)'}">${v>0?'+':''}${v}</b></div>`).join('')}${info('Toque nos gráficos ou nas barras')}
 <p class="read" style="font-size:18px">${menos.length?`Receberam menos atenção do que você gostaria: ${menos.map(g=>ART[g[0]]).join(', ')}.`:'Você quer manter a sua energia parecida.'}</p>`,'dream')}
  if(wt('naoFez'))add('Ficou para 2027',`<p class="read" style="font-size:24px">${esc(wt('naoFez'))}</p><p class="cap">Não fez ainda. Ainda dá tempo.</p>`,'dream');
  if(S.levo.trim()||S.deixo.trim())add('Fica e vai',`${S.levo.trim()?`<p class="cap">Levo para 2027</p><p class="read">“${esc(S.levo)}”</p>`:''}${S.deixo.trim()?`<p class="cap" style="margin-top:10px">Deixo em 2026</p><p class="read">“${esc(S.deixo)}”</p>`:''}`,'dream');
  // direcionamento
- const tr=[...A.tr];if(quer)tr.push(SUG[quer]);if(d)tr.push(`Elaborar o que “${d.t}” mexeu em você`);const tp=[...pp].sort((a,b)=>bal(b)-bal(a))[0];if(tp&&bal(tp)>=60)tr.push(`Olhar a relação com ${tp.nome}: o que você dá e o que recebe`);if(S.vz>=6)tr.push('Entender o vazio: o que ele pede e o que de fato preenche');if((f26.outros||0)>=15&&quer!=='outros')tr.push(SUG.outros);
- add('Para trabalhar juntos',tr.slice(0,5).map((t,i)=>`<div class="li"><em>${i+1}</em><span>${esc(t)}</span></div>`).join('')+'<p class="cap" style="margin-top:8px">Hipóteses para a gente explorar na terapia. Não são diagnósticos.</p>','win','∞',{tr:tr.slice(0,5)});
+ const tr=resp?[...A.tr]:[];if(quer)tr.push(SUG[quer]);if(d)tr.push(`Elaborar o que “${d.t}” mexeu em você`);const tp=[...pp].sort((a,b)=>bal(b)-bal(a))[0];if(tp&&bal(tp)>=60)tr.push(`Olhar a relação com ${tp.nome}: o que você dá e o que recebe`);if(S.vz>=6)tr.push('Entender o vazio: o que ele pede e o que de fato preenche');if((f26.outros||0)>=15&&quer!=='outros')tr.push(SUG.outros);
+ if(tr.length)add('Para trabalhar juntos',tr.slice(0,5).map((t,i)=>`<div class="li"><em>${i+1}</em><span>${esc(t)}</span></div>`).join('')+'<p class="cap" style="margin-top:8px">Hipóteses para a gente explorar na terapia. Não são diagnósticos.</p>','win','∞',{tr:tr.slice(0,5)});
  add('O seu céu de 2026',ceu(),'','✦');
  return C}
 
@@ -619,7 +622,7 @@ function ceu(){const Wd=320,H=440,cx=160,cy=215;const pp=pessoas();const M=S.mom
 function back(){return `<svg viewBox="0 0 100 100" fill="none" stroke="#d2b06e" stroke-width="1.2"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="18"/><path d="M50 8v18M50 74v18M8 50h18M74 50h18M20 20l13 13M67 67l13 13M80 20L67 33M33 67L20 80"/><circle cx="50" cy="50" r="4" fill="#d2b06e"/></svg>`}
 function leitura(){const C=cards(),n=C.length,i=Math.min(S.card,n-1);const c=C[i],op=S.open[i];
  return `<div class="stage"><div class="bars">${C.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
-<div class="tcard ${op?'open':''}" id="tc" role="button" tabindex="0" aria-label="Virar a carta"><div class="tin"><div class="face back">${back()}<p>Toque para revelar</p></div>
+<div class="tcard ${op?'open':''}" id="tc" role="button" tabindex="0" aria-label="Virar a carta"><div class="tin"><div class="face back">${back()}<p>Toque para revelar · deslize para passar</p></div>
 <div class="face front ${c.k?'k-'+c.k:''}"><div class="num">${c.r}</div><div class="ttl">${c.t}</div><div class="fbody">${c.b}</div></div></div></div>
 <div class="nav2"><button type="button" class="btn sm" data-c="${i-1}" ${i===0?'style="visibility:hidden"':''}>Anterior</button><span class="hint">${i+1} de ${n}</span><button type="button" class="btn sm ${op?'pri':''}" ${i===n-1?'data-go="carta"':`data-c="${i+1}"`}>${i===n-1?'Abrir a carta final':'Próxima'}</button></div>
 <p style="text-align:center;margin-top:18px"><button type="button" class="btn sm" data-f="1" style="border:0">Editar respostas</button></p></div>`}
@@ -754,7 +757,7 @@ function report(){const A=ARQ[arq()];const L=[`*${nome()?'Manual do '+nome():'Me
  const pp=pessoas();if(pp.length){L.push('','*Pessoas*');pp.forEach(p=>L.push(`• ${p.nome}${p.rel?' ('+p.rel+')':''}: quem dá mais: ${balTxt(p.bal)}${p.depois?' · depois fica '+p.depois.toLowerCase():''}`))}
  L.push('','*Esquemas (0 a 10)*');Object.keys(TEC).forEach(k=>L.push(`• ${TEC[k]}: ${score(k).toFixed(1)}`));L.push(`Carta: ${A.n}`);
  const FR=S.frases.filter(f=>f.c?.trim());if(FR.length){L.push('','*Voz crítica → o que diria a um amigo*');FR.forEach(f=>L.push(`• "${f.c}" → ${f.a||'—'}`))}
- L.push('',`*Vazio*: ${S.vz}/10${S.vzt.length?' · tapa com: '+S.vzt.join(', ').toLowerCase():''}`);
+ L.push('',`*Vazio*: ${S.vz??'—'}/10${S.vzt.length?' · tapa com: '+S.vzt.join(', ').toLowerCase():''}`);
  const mo=[];for(let i=0;i<12;i++){const v=moodOf(i);if(v)mo.push(MES[i]+' '+MOODS.find(x=>x[0]===v)[1].toLowerCase())}if(mo.length)L.push('*Curva emocional*: '+mo.join(' · '));
  if(S.capS.length)L.push('','*Quero começar por*: '+S.capS.map(i=>CAP[i][0]).join(', '));
  return L.join('\n')}
@@ -811,9 +814,13 @@ const TM={};const fmtT=(k,s)=>{const r=TM[k]?Math.max(0,Math.round((TM[k]-Date.n
 setInterval(()=>{Object.keys(TM).forEach(k=>{const el=$('tm_'+k);const r=Math.round((TM[k]-Date.now())/1000);if(r<=0){delete TM[k];if(el){el.textContent='Pronto';toast('O tempo passou. Como está agora?')}}else if(el)el.textContent=fmtT(k)})},1000);
 
 // ================= eventos =================
+function nextCard(){const n=cards().length;if(S.card>=n-1){go('carta');return}S.card++;save();render();scrollTo(0,0)}
+function prevCard(){if(S.card>0){S.card--;save();render();scrollTo(0,0)}}
+let tx=null;document.addEventListener('touchstart',e=>{if(e.target.closest('#tc'))tx=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+document.addEventListener('touchend',e=>{if(!tx)return;const dx=e.changedTouches[0].clientX-tx[0],dy=e.changedTouches[0].clientY-tx[1];tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();dx<0?nextCard():prevCard()}});
 document.addEventListener('click',async e=>{const t=e.target;
  const tc=t.closest('#tc');if(tc){const i=S.card;if(!S.open[i]){S.open[i]=true;tc.classList.add('open');document.querySelector('.nav2 .btn:last-child')?.classList.add('pri');save();return}
-  const el=t.closest('[data-info]');if(el){const box=tc.querySelector('.info');if(box)box.textContent=el.dataset.info;const sv=el.closest('svg');tc.querySelectorAll('.sel,.sel2').forEach(x=>x.classList.remove('sel','sel2'));tc.querySelectorAll('svg.pick').forEach(x=>x.classList.remove('pick'));if(sv&&el.classList.contains('sg')){sv.classList.add('pick');el.classList.add('sel')}else el.classList.add('sel2')}return}
+  const el=t.closest('[data-info]');if(!el){nextCard();return}if(el){const box=tc.querySelector('.info');if(box)box.textContent=el.dataset.info;const sv=el.closest('svg');tc.querySelectorAll('.sel,.sel2').forEach(x=>x.classList.remove('sel','sel2'));tc.querySelectorAll('svg.pick').forEach(x=>x.classList.remove('pick'));if(sv&&el.classList.contains('sg')){sv.classList.add('pick');el.classList.add('sel')}else el.classList.add('sel2')}return}
  const inf=t.closest('[data-info]');if(inf&&!t.closest('button[data-bd]')){const box=inf.closest('.box,section')?.querySelector('.info');if(box){box.textContent=inf.dataset.info;return}}
  if(t.closest('#env')){const en=$('env');en.classList.add('open');setTimeout(()=>{ENV=true;render();scrollTo(0,0)},950);return}
  const cc=t.closest('[data-capc]');if(cc&&!t.closest('[data-caps]')){const i=+cc.dataset.capc;CAPO[i]=!CAPO[i];cc.classList.toggle('open',CAPO[i]);return}
